@@ -7,6 +7,7 @@ are used). The native mod works without it; names then show in English and gems 
 
 Usage: build_content.py
 """
+import shapes3d
 import colorsys
 import json
 import re
@@ -429,12 +430,22 @@ def main():
                                                                "textures": {"layer0": f"vastadventures:item/{item}"}}
         files[f"assets/vastadventures/items/{item}.json"] = {"model": {"type": "minecraft:model", "model": f"vastadventures:item/{item}"}}
         files[f"assets/vastadventures/textures/item/{item}.png"] = png(SHAPES[shape], ramp(colour))
+        c = ((colour >> 16) & 255, (colour >> 8) & 255, colour & 255)
+        shapes3d.add_shape(files, "vastadventures", item, shapes3d.gem_texture(c), shapes3d.gem_elements(shape))
     for item, (shape, colour, _, _) in MATERIALS.items():
         files[f"data/vastadventures/horizon/item/{item}.json"] = {"template": "minecraft:amethyst_shard"}
         files[f"assets/vastadventures/models/item/{item}.json"] = {"parent": "minecraft:item/generated",
                                                                "textures": {"layer0": f"vastadventures:item/{item}"}}
         files[f"assets/vastadventures/items/{item}.json"] = {"model": {"type": "minecraft:model", "model": f"vastadventures:item/{item}"}}
         files[f"assets/vastadventures/textures/item/{item}.png"] = png(SHAPES[shape], ramp(colour))
+        # The pearl, the seals and the shard get a shape in the hand; the plain materials stay flat.
+        c = ((colour >> 16) & 255, (colour >> 8) & 255, colour & 255)
+        if shape == "round":
+            shapes3d.add_shape(files, "vastadventures", item, shapes3d.pearl_texture(c), shapes3d.pearl_elements())
+        elif shape == "sigil":
+            shapes3d.add_shape(files, "vastadventures", item, shapes3d.seal_texture(c), shapes3d.seal_elements())
+        elif shape == "shard":
+            shapes3d.add_shape(files, "vastadventures", item, shapes3d.gem_texture(c), shapes3d.crystal_elements())
     for item, (pattern, key, count) in RECIPES.items():
         files[f"data/vastadventures/recipe/{item}.json"] = {"type": "minecraft:crafting_shaped", "category": "misc",
                                                         "key": key, "pattern": pattern,
